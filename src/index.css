@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #080f1a;
+  color: #c8dde8;
+  font-family: Inter, sans-serif;
+  overscroll-behavior: none;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #040d18;
+}
+::-webkit-scrollbar-thumb {
+  background: #1a3a5c;
+  border-radius: 2px;
+}
+
+.vessel-row:hover {
+  background: #0d1f35 !important;
+  cursor: pointer;
+}
+.vessel-row.active {
+  background: #0d1f35 !important;
+  border-left: 2px solid #00d4ff !important;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Leaflet mörkt nautiskt tema */
+.leaflet-container {
+  background: #040d18;
+  font-family: "JetBrains Mono", monospace;
+}
+.leaflet-control-zoom a {
+  background: #0d1f35 !important;
+  color: #00d4ff !important;
+  border-color: #1a3a5c !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0d1f35;
+  color: #c8dde8;
+  border: 1px solid #1a3a5c;
+}
+.leaflet-popup-content {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+.leaflet-bar a {
+  border-bottom-color: #1a3a5c !important;
+}
+
+/* Egen position – blå puls-prick */
+.havsvy-self {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00d4ff;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 4px #00d4ff33, 0 0 12px #00d4ffaa;
+}
+
+/* Fartygsikon med kurspil */
+.havsvy-vessel svg {
+  display: block;
+  filter: drop-shadow(0 0 3px #00ff8866);
+}
