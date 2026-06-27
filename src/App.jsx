@@ -190,40 +190,41 @@ export default function App() {
         {/* Radar / kompass / väder */}
         {tab === "radar" && (
           <div style={{ position: "absolute", inset: 0, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <div style={panel}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <span style={{ ...panelLabel, marginBottom: 0 }}>📡 RADARVY · 30 KM</span>
-                  <button
-                    onClick={() => setLandOn((v) => !v)}
-                    style={{
-                      background: landOn ? "#0d2f22" : "#0d1f35",
-                      border: `1px solid ${landOn ? "#2f9e6e" : "#1a3a5c"}`,
-                      borderRadius: 6,
-                      color: landOn ? "#2f9e6e" : "#4a7a9b",
-                      padding: "2px 8px",
-                      fontFamily: "JetBrains Mono",
-                      fontSize: 9,
-                      letterSpacing: 1,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {landLoading ? "⏳ LAND…" : landOn ? "🟢 LAND PÅ" : "○ LAND AV"}
-                  </button>
-                </div>
-                <RadarSweep vessels={sorted} userLat={pos.lat} userLon={pos.lon} coastline={coastline} />
+            {/* Radar – full bredd */}
+            <div style={panel}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ ...panelLabel, marginBottom: 0 }}>📡 RADARVY · 30 KM</span>
+                <button
+                  onClick={() => setLandOn((v) => !v)}
+                  style={{
+                    background: landOn ? "#0d2f22" : "#0d1f35",
+                    border: `1px solid ${landOn ? "#2f9e6e" : "#1a3a5c"}`,
+                    borderRadius: 6,
+                    color: landOn ? "#2f9e6e" : "#4a7a9b",
+                    padding: "2px 8px",
+                    fontFamily: "JetBrains Mono",
+                    fontSize: 9,
+                    letterSpacing: 1,
+                    cursor: "pointer",
+                  }}
+                >
+                  {landLoading ? "⏳ LAND…" : landOn ? "🟢 LAND PÅ" : "○ LAND AV"}
+                </button>
               </div>
-              <div style={{ flex: 1, minWidth: 160, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ ...panel, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                  <div style={{ ...panelLabel, alignSelf: "flex-start" }}>🧭 KURS {compassOn ? "" : "(ej aktiv)"}</div>
-                  <CompassRose heading={heading} />
-                </div>
-                <div style={panel}>
-                  <div style={panelLabel}>📍 POSITION</div>
-                  <div style={{ fontFamily: "JetBrains Mono", fontSize: 12, color: "#00d4ff", lineHeight: 1.8 }}>
-                    <div>{pos.lat.toFixed(4)}° N</div>
-                    <div>{pos.lon.toFixed(4)}° E</div>
-                  </div>
+              <RadarSweep vessels={sorted} userLat={pos.lat} userLon={pos.lon} coastline={coastline} />
+            </div>
+
+            {/* Kompass + position sida vid sida */}
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+              <div style={{ ...panel, flex: 1, minWidth: 150, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                <div style={{ ...panelLabel, alignSelf: "flex-start" }}>🧭 KURS {compassOn ? "" : "(ej aktiv)"}</div>
+                <CompassRose heading={heading} />
+              </div>
+              <div style={{ ...panel, flex: 1, minWidth: 130 }}>
+                <div style={panelLabel}>📍 POSITION</div>
+                <div style={{ fontFamily: "JetBrains Mono", fontSize: 12, color: "#00d4ff", lineHeight: 1.8 }}>
+                  <div>{pos.lat.toFixed(4)}° N</div>
+                  <div>{pos.lon.toFixed(4)}° E</div>
                 </div>
               </div>
             </div>
