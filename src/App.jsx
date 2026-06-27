@@ -35,12 +35,13 @@ export default function App() {
   const [waypoints, setWaypoints] = useState([]); // navigeringspunkter
   const [waypointMode, setWaypointMode] = useState(false); // klick-för-att-sätta
   const [autoAdvance, setAutoAdvance] = useState(true); // växla vid ankomst
+  const [orientation, setOrientation] = useState("north"); // north | course | free
 
   const { heading, enabled: compassOn, needsPermission, activate } = useCompass();
   const weather = useWeather(pos.lat, pos.lon);
   const { lines: coastline, loading: landLoading } = useCoastline(pos.lat, pos.lon, 18, landOn);
   const { vessels, status: aisStatus } = useAisStream(pos.lat, pos.lon, mapBounds, AIS_KEY, RADIUS_KM);
-  const { track, speedKn } = useTrack(pos, 5000);
+  const { track, speedKn, course } = useTrack(pos, 5000);
 
   const addWaypoint = (p) => setWaypoints((w) => [...w, { id: Date.now() + Math.random(), ...p }]);
   const removeWaypoint = (id) => setWaypoints((w) => w.filter((p) => p.id !== id));
@@ -155,6 +156,8 @@ export default function App() {
               onAddWaypoint={addWaypoint}
               onRemoveWaypoint={removeWaypoint}
               onMoveWaypoint={moveWaypoint}
+              orientation={orientation}
+              course={course}
             />
           </ErrorBoundary>
 
@@ -168,6 +171,12 @@ export default function App() {
           />
 
           <div style={{ position: "absolute", bottom: 16, right: 16, zIndex: 500, display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+            <button
+              onClick={() => setOrientation((o) => (o === "north" ? "course" : o === "course" ? "free" : "north"))}
+              style={{ ...btn, ...(orientation !== "north" ? { background: "#3a2f0d", borderColor: "#ffcc00", color: "#ffcc00" } : {}) }}
+            >
+              {orientation === "north" ? "🧭 Nord upp" : orientation === "course" ? "➤ Färdriktning" : "🔄 Fri rotation"}
+            </button>
             <button
               onClick={() => setWaypointMode((v) => !v)}
               style={{ ...btn, ...(waypointMode ? { background: "#3a2f0d", borderColor: "#ffcc00", color: "#ffcc00" } : {}) }}

@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import "leaflet-rotate"; // patchar L med kartrotation (setBearing m.m.)
 import { bearing, haversine } from "../utils/geo.js";
 
 // Fartygsikon: roterad pil (kurs) + prick. Färgas cyan om vald.
-function vesselIcon(v, active) {
+// mapBearing kompenserar för kartrotation (markörer roterar inte med kartan).
+function vesselIcon(v, active, mapBearing = 0) {
   const color = active ? "#00d4ff" : "#00ff88";
-  const rot = v.heading != null && v.heading < 360 ? v.heading : v.cog || 0;
+  const course = v.heading != null && v.heading < 360 ? v.heading : v.cog || 0;
+  const rot = mapBearing + course;
   return L.divIcon({
     className: "havsvy-vessel",
     iconSize: [26, 26],
@@ -68,8 +71,11 @@ export default function MapView({
   onAddWaypoint,
   onRemoveWaypoint,
   onMoveWaypoint,
+  orientation = "north", // "north" | "course" | "free"
+  course = null, // egen kurs över grund (grader)
 }) {
   const mapRef = useRef(null);
+  const bearingRef = useRef(0); // aktuell kartrotation (grader)
   const selfRef = useRef(null);
   const layerRef = useRef(null);
   const trackLayerRef = useRef(null);
@@ -93,6 +99,10 @@ export default function MapView({
       zoom: 11,
       zoomControl: true,
       attributionControl: true,
+      rotate: true,
+      touchRotate: true, // två fingrar = snurra på telefon
+      rotateControl: false, // egen knapp istället
+      bearing: 0,
     });
     mapRef.current = map;
 
@@ -129,6 +139,20 @@ export default function MapView({
 
     // Sluta följa när användaren drar kartan manuellt
     map.on("dragstart", () => onUserPan?.());
+
+    // När kartan roterar: kompensera fartygens kurspilar (markörer roterar inte
+    // med kartan). Throttlas till hela grader för prestanda.
+    let lastRound = 0;
+    map.on("rotate", () => {
+      const b = map.getBearing();
+      bearingRef.current = b;
+      const r = Math.round(b);
+      if (r === lastRound) return;
+      lastRound = r;
+      for (const m of markersRef.current.values()) {
+        if (m._v) m.setIcon(vesselIcon(m._v, m._active, b));
+      }
+    });
 
     // Rapportera synligt område uppåt (för AIS-prenumeration) – moveend = efter pan/zoom
     const emitBounds = () => {
@@ -174,18 +198,21 @@ export default function MapView({
       seen.add(v.mmsi);
       const active = selected?.mmsi === v.mmsi;
       const html = vesselPopup(v, pos);
+      const b = bearingRef.current;
       let m = markersRef.current.get(v.mmsi);
       if (!m) {
-        m = L.marker([v.lat, v.lon], { icon: vesselIcon(v, active) });
+        m = L.marker([v.lat, v.lon], { icon: vesselIcon(v, active, b) });
         m.bindPopup(html);
         m.on("click", () => onSelect(v));
         m.addTo(layer);
         markersRef.current.set(v.mmsi, m);
       } else {
         m.setLatLng([v.lat, v.lon]);
-        m.setIcon(vesselIcon(v, active));
+        m.setIcon(vesselIcon(v, active, b));
         m.setPopupContent(html);
       }
+      m._v = v; // för rotate-kompensation
+      m._active = active;
     });
 
     // Ta bort markörer för fartyg som försvunnit
@@ -260,6 +287,15 @@ export default function MapView({
       ).addTo(al);
     }
   }, [waypoints, pos.lat, pos.lon]);
+
+  // Kartorientering: nord upp / färdriktning upp (course-up). "free" = manuellt.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.setBearing) return;
+    if (orientation === "north") map.setBearing(0);
+    else if (orientation === "course" && course != null) map.setBearing(-course);
+    // "free": rör inte bäringen – användaren snurrar själv
+  }, [orientation, course]);
 
   // Waypoint-läge: hårkors + klick på kartan lägger till punkt
   useEffect(() => {
